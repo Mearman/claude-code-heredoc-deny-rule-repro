@@ -1,0 +1,41 @@
+name: Compare versions
+
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: Claude Code versions to test, separated by spaces
+        required: true
+        default: latest
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Test each version
+        env:
+          VERSIONS: ${{ inputs.versions }}
+        run: |
+          failed=0
+          for version in $VERSIONS; do
+            npm install --no-save --silent "@anthropic-ai/claude-code@$version"
+            result=0
+            npm test --silent > output.txt 2>&1 || result=$?
+            case $result in
+              0) echo "$version: reproduced" ;;
+              1) echo "$version: not reproduced" ;;
+              *) echo "$version: the run failed"; cat output.txt ;;
+            esac | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$result" -gt 1 ]; then failed=1; fi
+          done
+          exit "$failed"
