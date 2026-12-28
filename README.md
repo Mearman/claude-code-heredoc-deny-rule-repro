@@ -83,8 +83,7 @@ The defect first appears in 2.1.347.
 | 2.1.311, 2.1.329 | Not reproduced | macOS |
 | Each release from 2.1.330 to 2.1.346 | Not reproduced | Linux |
 | Each release from 2.1.347 to 2.1.354 | Reproduced | Linux, and 2.1.353 on macOS |
-| 2.1.355 | Reproduced | macOS and Linux |
-| 2.1.358 | Reproduced | Linux |
+| 2.1.355, 2.1.358 | Reproduced | macOS and Linux |
 
 To test another version, run `npm install --no-save @anthropic-ai/claude-code@<version>` before `npm test`, or use `CLAUDE_BIN`. The [Compare versions](.github/workflows/versions.yml) workflow tests a list of versions.
 
