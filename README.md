@@ -2,6 +2,8 @@
 
 Minimal reproduction of [anthropics/claude-code#117248](https://github.com/anthropics/claude-code/issues/117248): Claude Code refuses a harmless Bash command because a `deny` rule matches text inside a quoted heredoc.
 
+It is for Claude Code maintainers who want a failing case to debug, and for anyone whose heredoc was refused and who wants to know whether this is why.
+
 With the deny rule `Bash(zorble *)`, this is refused:
 
 ```bash
@@ -69,6 +71,12 @@ Both conditions are needed:
 ## How it works
 
 [`provider.js`](provider.js) is a local stand-in for the Messages API. It answers Claude Code's request with one scripted Bash call, so no model is involved. [`reproduce.js`](reproduce.js) runs each command through `claude -p` with `ANTHROPIC_BASE_URL` pointing at that server, a dummy key, and an empty temporary home and configuration directory that is deleted afterwards. It passes none of your environment on except `PATH`.
+
+## Where to go next
+
+- If this refused one of your commands, use a delimiter that no line of the text starts with.
+- Follow or add to [anthropics/claude-code#117248](https://github.com/anthropics/claude-code/issues/117248) for the defect itself.
+- Report a problem with this reproduction in [its own issues](https://github.com/Mearman/claude-code-heredoc-deny-rule-repro/issues).
 
 ## Licence
 
