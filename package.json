@@ -1,0 +1,17 @@
+{
+  "name": "claude-code-heredoc-deny-rule-repro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Claude Code refuses a harmless Bash heredoc when a body line starts with the delimiter text and holds a closing bracket or backtick",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node reproduce.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.355"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

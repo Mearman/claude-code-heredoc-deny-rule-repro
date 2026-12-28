@@ -1,0 +1,38 @@
+name: Reproduce
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Claude Code version to test
+        required: true
+        default: latest
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        version: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.version) || '["2.1.355", "2.1.358"]') }}
+    name: Claude Code ${{ matrix.version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm install --no-save "@anthropic-ai/claude-code@$VERSION"
+        env:
+          VERSION: ${{ matrix.version }}
+      - run: npm test
