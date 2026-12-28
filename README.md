@@ -33,7 +33,7 @@ npm install
 npm test
 ```
 
-Output on Claude Code 2.1.355:
+Tested on Claude Code 2.1.355 (macOS and Linux) and 2.1.358 (Linux). Output on 2.1.355:
 
 ```text
 2.1.355 (Claude Code), darwin arm64, deny rule Bash(zorble *)
