@@ -28,6 +28,16 @@ A shell treats both bodies as plain text, because only a line that is exactly th
 
 Needs Node.js 20 or later, on macOS or Linux, as a user other than root. No Anthropic account or key is needed.
 
+If you already have an [affected version](#affected-versions) of Claude Code, point `CLAUDE_BIN` at it and skip `npm install`:
+
+```sh
+git clone https://github.com/Mearman/claude-code-heredoc-deny-rule-repro.git
+cd claude-code-heredoc-deny-rule-repro
+CLAUDE_BIN=/path/to/claude npm test
+```
+
+Otherwise let npm install the pinned version, 2.1.355:
+
 ```sh
 git clone https://github.com/Mearman/claude-code-heredoc-deny-rule-repro.git
 cd claude-code-heredoc-deny-rule-repro
@@ -35,7 +45,12 @@ npm install
 npm test
 ```
 
-Tested on Claude Code 2.1.355 (macOS and Linux) and 2.1.358 (Linux). Output on 2.1.355:
+Two npm settings stop that second route, and `CLAUDE_BIN` works with both:
+
+- `min-release-age` or `before`: `npm install` fails with `ETARGET` while the pinned version is newer than the setting allows.
+- `ignore-scripts`: the package needs its install script to put its binary in place.
+
+Output on 2.1.355:
 
 ```text
 2.1.355 (Claude Code), darwin arm64, deny rule Bash(zorble *)
@@ -56,10 +71,22 @@ Reproduced: 4 of 4 harmless commands were refused.
 | Exit status | Meaning |
 | --- | --- |
 | 0 | Reproduced |
-| 1 | Not reproduced: every command was judged correctly |
+| 1 | Not reproduced: every command was judged correctly, as on versions before 2.1.347 |
 | 2 | The run failed or a control case went wrong, so it says nothing about the defect |
 
-To test another version, run `npm install --no-save @anthropic-ai/claude-code@<version>` before `npm test`, or set `CLAUDE_BIN` to a `claude` executable. Set `CLAUDE_BIN` too if your npm configuration turns off install scripts, which the package needs to put its binary in place.
+## Affected versions
+
+The defect first appears in 2.1.347.
+
+| Claude Code | Result | Tested on |
+| --- | --- | --- |
+| 2.1.311, 2.1.329 | Not reproduced | macOS |
+| Each release from 2.1.330 to 2.1.346 | Not reproduced | Linux |
+| Each release from 2.1.347 to 2.1.354 | Reproduced | Linux, and 2.1.353 on macOS |
+| 2.1.355 | Reproduced | macOS and Linux |
+| 2.1.358 | Reproduced | Linux |
+
+To test another version, run `npm install --no-save @anthropic-ai/claude-code@<version>` before `npm test`, or use `CLAUDE_BIN`. The [Compare versions](.github/workflows/versions.yml) workflow tests a list of versions.
 
 ## What triggers it
 
